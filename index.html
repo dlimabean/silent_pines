@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Silent Pines — Moonlit Winter Forest</title>
+  <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html,body{color:#eef4ff;touch-action:none;background:#0a1220;width:100%;height:100%;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;overflow:hidden}#canvas-container{touch-action:none;width:100%;height:100%;position:fixed;inset:0}canvas{touch-action:none;width:100%;height:100%;display:block}#intro-overlay{z-index:30;text-align:center;-webkit-backdrop-filter:blur(8px);background:radial-gradient(circle at 50% 42%,#12223ab8,#070d18eb);flex-direction:column;justify-content:center;align-items:center;padding:24px;transition:opacity .8s,visibility .8s;display:flex;position:fixed;inset:0}#intro-overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}.intro-card{background:#0f1b2ead;border:1px solid #b4d2ff2e;border-radius:20px;max-width:380px;padding:28px 26px;box-shadow:0 20px 60px #0000008c}.intro-card h1{letter-spacing:.03em;color:#f4f8ff;margin:0 0 8px;font-size:26px;font-weight:600}.intro-card p{color:#d7e6fcd1;margin:0 0 20px;font-size:14px;line-height:1.55}.enter-btn{appearance:none;color:#fff6e5;letter-spacing:.04em;cursor:pointer;background:linear-gradient(135deg,#ffc66c47,#eb984138);border:1px solid #ffd68c73;border-radius:999px;padding:13px 28px;font-size:15px;font-weight:600;transition:transform .15s,background .2s,box-shadow .2s;box-shadow:0 0 28px #ffb95a40}.enter-btn:hover{background:linear-gradient(135deg,#ffce7a61,#f2a24a52);box-shadow:0 0 36px #ffc36961}.enter-btn:active{transform:scale(.97)}.controls-hint{color:#b9d0f0ad;margin-top:18px;font-size:12px;line-height:1.6}#hud-top{top:max(14px, env(safe-area-inset-top));right:max(14px, env(safe-area-inset-right));z-index:20;align-items:center;gap:8px;display:flex;position:fixed}.hud-btn{appearance:none;-webkit-backdrop-filter:blur(8px);color:#edf4ff;cursor:pointer;background:#0c16268f;border:1px solid #bedaff38;border-radius:999px;align-items:center;gap:6px;padding:8px 12px;font-size:12px;font-weight:500;transition:background .2s,border-color .2s,transform .12s;display:inline-flex}.hud-btn:hover{background:#182a46b8;border-color:#d2e6ff61}.hud-btn:active{transform:scale(.95)}.hud-btn.active{color:#fff2d6;background:#3a2c189e;border-color:#ffd4828c}#hud-status{top:max(16px, env(safe-area-inset-top));left:max(14px, env(safe-area-inset-left));z-index:20;color:#dceaffcc;-webkit-backdrop-filter:blur(6px);pointer-events:none;background:#0c162673;border:1px solid #bedaff24;border-radius:999px;padding:7px 12px;font-size:12px;transition:opacity .4s;position:fixed}#toast{bottom:max(140px, calc(env(safe-area-inset-bottom) + 125px));z-index:25;color:#fff7e6;-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;white-space:nowrap;background:#161e30c7;border:1px solid #ffd68c61;border-radius:999px;padding:9px 16px;font-size:13px;transition:opacity .35s,transform .35s;position:fixed;left:50%;transform:translate(-50%)translateY(10px)}#toast.show{opacity:1;transform:translate(-50%)translateY(0)}#joystick-zone{bottom:max(22px, env(safe-area-inset-bottom));left:max(22px, env(safe-area-inset-left));z-index:20;touch-action:none;width:116px;height:116px;position:fixed}#joystick-base{-webkit-backdrop-filter:blur(4px);background:#0e1a2c5c;border:1.5px solid #c3dcff40;border-radius:50%;justify-content:center;align-items:center;width:100%;height:100%;display:flex;position:relative;box-shadow:0 6px 24px #0000004d}#joystick-base:after{content:"";background:#c8e0ff38;border-radius:50%;width:8px;height:8px}#joystick-knob{pointer-events:none;background:radial-gradient(circle at 35% 35%,#ebf5ff94,#9bbeeb42);border:1.5px solid #e1f0ff73;border-radius:50%;width:48px;height:48px;transition:background .15s;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 4px 14px #00000061}#joystick-zone.active #joystick-knob{background:radial-gradient(circle at 35% 35%,#ffe8b9b8,#d7af7359);border-color:#ffe0a0a6}.joy-label{letter-spacing:.08em;text-transform:uppercase;color:#c3dafa7a;pointer-events:none;font-size:10px;position:absolute;bottom:-18px;left:50%;transform:translate(-50%)}</style>
+  <script type="module" crossorigin src="./assets/index-D5f7zppB.js"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div id="hud-status">Follow the warm glow through the pines</div>
+
+  <div id="hud-top">
+    <button id="btn-lights" class="hud-btn active" title="Toggle Christmas tree light style">
+      <span>✨</span><span id="lights-label">Warm Lights</span>
+    </button>
+    <button id="btn-audio" class="hud-btn active" title="Toggle music & wind">
+      <span id="audio-icon">🔔</span><span id="audio-label">Sound On</span>
+    </button>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="joystick-zone" aria-label="Walk control">
+    <div id="joystick-base">
+      <div id="joystick-knob"></div>
+    </div>
+    <div class="joy-label">Walk</div>
+  </div>
+
+  <div id="intro-overlay">
+    <div class="intro-card">
+      <h1>Silent Pines</h1>
+      <p>
+        A quiet, snow-drifted pine forest beneath a cloudy winter moon.
+        Stroll slowly toward the warm glow in the clearing.
+      </p>
+      <button id="enter-btn" class="enter-btn">Enter the Forest</button>
+      <div class="controls-hint">
+        Drag anywhere to look around · Thumbpad (or WASD) to walk<br />
+        Tap the presents under the tree for a surprise
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
