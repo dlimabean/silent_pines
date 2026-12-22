@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Silent Pines — Moonlit Winter Forest</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a1220;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #eef4ff;
+      touch-action: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Intro overlay */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 42%, rgba(18, 34, 58, 0.72), rgba(7, 13, 24, 0.92));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-card {
+      max-width: 380px;
+      padding: 28px 26px;
+      border-radius: 20px;
+      background: rgba(15, 27, 46, 0.68);
+      border: 1px solid rgba(180, 210, 255, 0.18);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+    .intro-card h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #f4f8ff;
+    }
+    .intro-card p {
+      margin: 0 0 20px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(215, 230, 252, 0.82);
+    }
+    .enter-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 214, 140, 0.45);
+      background: linear-gradient(135deg, rgba(255, 198, 108, 0.28), rgba(235, 152, 65, 0.22));
+      color: #fff6e5;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 13px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(255, 185, 90, 0.25);
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .enter-btn:hover {
+      background: linear-gradient(135deg, rgba(255, 206, 122, 0.38), rgba(242, 162, 74, 0.32));
+      box-shadow: 0 0 36px rgba(255, 195, 105, 0.38);
+    }
+    .enter-btn:active {
+      transform: scale(0.97);
+    }
+    .controls-hint {
+      margin-top: 18px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: rgba(185, 208, 240, 0.68);
+    }
+
+    /* Top HUD */
+    #hud-top {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(190, 218, 255, 0.22);
+      background: rgba(12, 22, 38, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #edf4ff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+    }
+    .hud-btn:hover {
+      background: rgba(24, 42, 70, 0.72);
+      border-color: rgba(210, 230, 255, 0.38);
+    }
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+    .hud-btn.active {
+      border-color: rgba(255, 212, 130, 0.55);
+      background: rgba(58, 44, 24, 0.62);
+      color: #fff2d6;
+    }
+
+    /* Subtle distance/hint badge */
+    #hud-status {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 20;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: rgba(220, 234, 255, 0.8);
+      background: rgba(12, 22, 38, 0.45);
+      border: 1px solid rgba(190, 218, 255, 0.14);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Gift toast */
+    #toast {
+      position: fixed;
+      bottom: max(140px, calc(env(safe-area-inset-bottom) + 125px));
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 25;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #fff7e6;
+      background: rgba(22, 30, 48, 0.78);
+      border: 1px solid rgba(255, 214, 140, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      white-space: nowrap;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Virtual Thumbstick (bottom-left) */
+    #joystick-zone {
+      position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: max(22px, env(safe-area-inset-left));
+      width: 116px;
+      height: 116px;
+      z-index: 20;
+      touch-action: none;
+    }
+    #joystick-base {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: rgba(14, 26, 44, 0.36);
+      border: 1.5px solid rgba(195, 220, 255, 0.25);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+    }
+    #joystick-base::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(200, 224, 255, 0.22);
+    }
+    #joystick-knob {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(235, 245, 255, 0.58), rgba(155, 190, 235, 0.26));
+      border: 1.5px solid rgba(225, 240, 255, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: background 0.15s ease;
+    }
+    #joystick-zone.active #joystick-knob {
+      background: radial-gradient(circle at 35% 35%, rgba(255, 232, 185, 0.72), rgba(215, 175, 115, 0.35));
+      border-color: rgba(255, 224, 160, 0.65);
+    }
+    .joy-label {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(195, 218, 250, 0.48);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div id="hud-status">Follow the warm glow through the pines</div>
+
+  <div id="hud-top">
+    <button id="btn-lights" class="hud-btn active" title="Toggle Christmas tree light style">
+      <span>✨</span><span id="lights-label">Warm Lights</span>
+    </button>
+    <button id="btn-audio" class="hud-btn active" title="Toggle music & wind">
+      <span id="audio-icon">🔔</span><span id="audio-label">Sound On</span>
+    </button>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="joystick-zone" aria-label="Walk control">
+    <div id="joystick-base">
+      <div id="joystick-knob"></div>
+    </div>
+    <div class="joy-label">Walk</div>
+  </div>
+
+  <div id="intro-overlay">
+    <div class="intro-card">
+      <h1>Silent Pines</h1>
+      <p>
+        A quiet, snow-drifted pine forest beneath a cloudy winter moon.
+        Stroll slowly toward the warm glow in the clearing.
+      </p>
+      <button id="enter-btn" class="enter-btn">Enter the Forest</button>
+      <div class="controls-hint">
+        Drag anywhere to look around · Thumbpad (or WASD) to walk<br />
+        Tap the presents under the tree for a surprise
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
