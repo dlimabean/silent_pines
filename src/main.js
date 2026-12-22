@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { WinterAudio } from './audio.js';
+import { createDeerHerd } from './deer.js';
 
 // ============================================================
 // Deterministic PRNG & Terrain Height Function
@@ -674,6 +675,11 @@ snowInst.instanceMatrix.needsUpdate = true;
 scene.add(trunkInst);
 scene.add(foliageInst);
 scene.add(snowInst);
+
+// ============================================================
+// Wandering Winter Deer Herd
+// ============================================================
+const deerHerd = createDeerHerd(scene, getTerrainHeight, treeColliders, rand);
 
 // ============================================================
 // Hero Decorated Christmas Tree + Presents
@@ -1482,7 +1488,10 @@ function animate() {
   burstGeo.attributes.position.needsUpdate = true;
   burstGeo.attributes.aAlpha.needsUpdate = true;
 
-  // 8. Update spatial audio
+  // 8. Update wandering deer herd
+  deerHerd.update(dt, elapsed, player);
+
+  // 9. Update spatial audio
   audio.update(dt, windStrength, distToTree, speedRatio);
 
   renderer.render(scene, camera);
